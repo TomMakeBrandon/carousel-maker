@@ -338,6 +338,7 @@ body.p2{overflow:hidden;padding-bottom:0}
           <label class="chip"><input type="radio" name="tpl" value="center">가운데형</label>
           <label class="chip"><input type="radio" name="tpl" value="mag">매거진형</label>
           <label class="chip"><input type="radio" name="tpl" value="blog">블로그형</label>
+          <label class="chip"><input type="radio" name="tpl" value="toma">토마토</label>
         </div>
       </div>
       <div id="styleDyn" style="display:flex;flex-direction:column;gap:14px"></div>
@@ -473,12 +474,12 @@ const STROKE_SW = ['#111111','#ffffff','#ff8fa8','#ffe58a','#7a4b3a'];
 const LOGO0 = () => ({ on:false, pos:'top', size:.26, color:'#ffffff', x:0, y:0, op:1, cover:true });
 // blog profile circle: mode 'text' (letters like "y.") | 'image'
 const AVA0 = () => ({ mode:'text', text:'y.', bg:'#ffffff', fg:'#111111', ring:true });
-const STYLE0 = () => ({ avatar:AVA0(), logo:LOGO0(), showHandle:true, showAddr:false, textY:0, shade:1, tone:'', coverScale:1.45, roles:{ t:ROLE0(), k:ROLE0(), b:ROLE0(), a:ROLE0(), h:ROLE0() } });
+const STYLE0 = () => ({ showNum:true, magMark:'➪', avatar:AVA0(), logo:LOGO0(), showHandle:true, showAddr:false, textY:0, shade:1, tone:'', coverScale:1.45, roles:{ t:ROLE0(), k:ROLE0(), b:ROLE0(), a:ROLE0(), h:ROLE0() } });
 function loadStyle(){
   const s = STYLE0();
   try {
     const o = JSON.parse(LS.get('cm.style')||'{}');
-    for(const k of ['showHandle','showAddr','textY','shade','tone','coverScale']) if(o[k]!=null) s[k]=o[k];
+    for(const k of ['showHandle','showAddr','textY','shade','tone','coverScale','showNum','magMark']) if(o[k]!=null) s[k]=o[k];
     if(o.logo) s.logo = { ...LOGO0(), ...o.logo };
     if(o.avatar) s.avatar = { ...AVA0(), ...o.avatar };
     if(o.roles) for(const r of ROLE_KEYS) if(o.roles[r]) s.roles[r] = { ...ROLE0(), ...o.roles[r] };
@@ -511,6 +512,7 @@ const FIELDS = {
     deon:   [['hook','제목 (엔터로 줄바꿈)',1]],
     center: [['kicker','윗줄'],['hook','제목 (엔터로 줄바꿈)',1],['sub','아랫줄']],
     mag:    [['kicker','윗줄'],['hook','제목 (엔터로 줄바꿈)',1],['sub','아랫줄 (➪ 뒤 문구)']],
+    toma:   [['kicker','윗줄 (예: 서울·연남동 카페 추천)'],['hook','제목 (엔터로 줄바꿈)',1],['sub','아랫줄 ( | 뒤 문구)']],
     blog:   [['hook','맨 위 제목 (엔터로 줄바꿈)',1],['kicker','사진 아래 작은 설명'],['sub','본문 (엔터로 줄바꿈)',1]]
   },
   inner: {
@@ -519,6 +521,7 @@ const FIELDS = {
     deon:   [['ko_title','제목 (엔터로 줄바꿈)',1],['ko1','설명 1'],['ko2','설명 2']],
     center: [['ko_title','이름·제목 (주소 켜면 옆에 | 주소)',1],['ko1','설명 1'],['ko2','설명 2']],
     mag:    [['ko_title','이름·제목 (주소 켜면 옆에 | 주소)',1],['ko1','설명 1 (➪ 붙음)'],['ko2','설명 2']],
+    toma:   [['ko_title','이름·제목 (주소 켜면 옆에 | 주소)',1],['ko1','설명 1'],['ko2','설명 2']],
     blog:   [['ko_title','맨 위 제목 (#태그도 좋아요)',1],['ko1','사진 아래 작은 설명'],['ko2','본문 (엔터로 줄바꿈)',1]]
   }
 };
@@ -592,6 +595,8 @@ function mlUp(ctx,str,x,yLast,o,lh,pre=''){
 }
 const W90 = 'rgba(255,255,255,.9)', W80 = 'rgba(255,255,255,.8)';
 const SPARK = ' ˚₊‧';
+const numOn = () => st.style.showNum !== false;
+const markPre = () => { const m = (st.style.magMark ?? '➪').trim(); return m ? m + ' ' : ''; };
 const coverK = i => i===0 ? (+st.style.coverScale || 1) : 1; // cover title is bigger, like a thumbnail
 
 const DRAW = {
@@ -615,9 +620,10 @@ const DRAW = {
       const tLast = sub.n ? sub.first-54*K : 1038-up;
       const t = mlUp(ctx,(s.en_title||'').toUpperCase(),72,tLast,{size:50,weight:800,fam:F.en,ls:1,role:'t'},58*T);
       const dy = st.style.textY, top = t.first - 166*T;
-      shadow(ctx,null); ctx.fillStyle='#fff'; ctx.fillRect(72,top+dy,88,88);
-      txt(ctx,String(numOf(i)).padStart(2,'0'),116,top+60+dy,{size:44,weight:800,fam:F.en,color:'#111',align:'center',fixed:true,noShadow:true});
-      txt(ctx,addrTxt(s),184,top+54,{size:28,weight:500,color:W90,maxW:W-184-72,role:'a'});
+      if(numOn()){ shadow(ctx,null); ctx.fillStyle='#fff'; ctx.fillRect(72,top+dy,88,88);
+        txt(ctx,String(numOf(i)).padStart(2,'0'),116,top+60+dy,{size:44,weight:800,fam:F.en,color:'#111',align:'center',fixed:true,noShadow:true}); }
+      const ax = numOn() ? 184 : 74;
+      txt(ctx,addrTxt(s),ax,top+54,{size:28,weight:500,color:W90,maxW:W-ax-72,role:'a'});
     }
     txt(ctx,handleTxt(),W/2,1312,{size:22,weight:500,fam:F.en,color:W80,align:'center',role:'h',fixed:true});
   },
@@ -660,6 +666,18 @@ const DRAW = {
     }
     txt(ctx,handleTxt(),W/2,1322,{size:18,weight:700,fam:F.en,color:W80,align:'center',role:'h',fixed:true});
   },
+  // 토마토: small kicker, big bold two-line title, "| sub" line, handle on top (course covers); inside = centered layout
+  toma(ctx,s,i,c){
+    if(i>0) return DRAW.center(ctx,s,i,c);
+    const CS = coverK(i), KS = 1+(CS-1)*.4, T = sz('t')*CS, K = sz('k'), B = sz('b');
+    txt(ctx,handleTxt(),W/2,58,{size:24,weight:500,fam:F.en,color:W80,align:'center',role:'h',fixed:true});
+    grad(ctx,.34,.8);
+    const lhB = 38*B*KS, sb = mlUp(ctx,c.sub,54,1276,{size:27*KS,weight:700,color:W90,role:'b'},lhB,'|  ');
+    const last = sb.n ? sb.first-78*B*KS : 1276, lh = 100*T;
+    const L = lines(c.hook, c.title||st.place);
+    L.forEach((t,k)=>txt(ctx,t,50,last-(L.length-1-k)*lh,{size:76*CS,weight:800,role:'t'}));
+    mlUp(ctx,c.kicker,52,last-(L.length-1)*lh-(82*T+6*K),{size:30*KS,weight:500,color:W90,role:'k'},40*K*KS);
+  },
   // centered: small number before the name, "| address" after it, description centered under it
   center(ctx,s,i,c){
     const CS = coverK(i), KS = 1+(CS-1)*.4;
@@ -679,7 +697,7 @@ const DRAW = {
       const L = lines(s.ko_title), lh = 76*T, last = body.length ? bFirst-84*B : 1250;
       L.forEach((t,k)=>{
         const y = last-(L.length-1-k)*lh, w = txt(ctx,t,X,y,{size:66,weight:800,align:'center',role:'t'});
-        if(k===0) txt(ctx,String(numOf(i)),X-w/2-6,y-34*T,{size:26,weight:700,fam:F.en,align:'right',role:'t'});
+        if(k===0 && numOn()) txt(ctx,String(numOf(i)),X-w/2-6,y-34*T,{size:26,weight:700,fam:F.en,align:'right',role:'t'});
         if(k===L.length-1) txt(ctx,addrTxt(s,'| '),X+w/2+16,y,{size:28,weight:500,color:W90,role:'a',maxW:Math.max(120,W-60-(X+w/2+16))});
       });
     }
@@ -691,7 +709,7 @@ const DRAW = {
     txt(ctx,handleTxt(),W/2,92,{size:40,weight:800,fam:F.en,align:'center',role:'h',fixed:true});
     grad(ctx,i===0?.38:.5,.66);
     if(i===0){
-      const lhB = 40*B*KS, sb = mlUp(ctx,c.sub,66,1250,{size:30*KS,weight:500,color:W90,role:'b'},lhB,'➪ ');
+      const lhB = 40*B*KS, sb = mlUp(ctx,c.sub,66,1250,{size:30*KS,weight:500,color:W90,role:'b'},lhB,markPre());
       const last = sb.n ? sb.first-70*B*KS : 1250, lh = 86*T;
       const L = lines(c.hook, c.title||st.place);
       L.forEach((t,k)=>txt(ctx,t,62,last-(L.length-1-k)*lh,{size:72*CS,weight:700,role:'t'}));
@@ -699,15 +717,15 @@ const DRAW = {
     } else {
       const body = [...lines(s.ko1), ...lines(s.ko2)].slice(0,4), lhB = 46*B;
       const bFirst = 1250-(Math.max(body.length,1)-1)*lhB;
-      body.forEach((t,k)=>txt(ctx,(k===0?'➪ ':'   ')+t,66,bFirst+k*lhB,{size:30,weight:500,role:'b'}));
+      body.forEach((t,k)=>txt(ctx,(k===0?markPre():'')+t,66,bFirst+k*lhB,{size:30,weight:500,role:'b'}));
       const L = lines(s.ko_title), lh = 70*T, last = body.length ? bFirst-70*B : 1250;
       const rt = RS('t'), oy = st.style.textY + (+rt.y||0);
       L.forEach((t,k)=>{
         const y = last-(L.length-1-k)*lh;
-        if(k===0){ const r = 24*T, cy = y + oy - 19*T; // circled number
+        if(k===0 && numOn()){ const r = 24*T, cy = y + oy - 19*T; // circled number
           shadow(ctx,'dark',.6); ctx.fillStyle='#fff'; ctx.beginPath(); ctx.arc(66+r,cy,r,0,Math.PI*2); ctx.fill(); shadow(ctx,null);
           ctx.fillStyle='#111'; ctx.font = `800 ${Math.round(28*T)}px ${F.en}`; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(String(numOf(i)),66+r,cy+1); ctx.textBaseline='alphabetic'; }
-        const x0 = 66+58*T, w = txt(ctx,t,x0,y,{size:56,weight:600,role:'t',maxW:W-x0-60});
+        const x0 = numOn() ? 66+58*T : 64, w = txt(ctx,t,x0,y,{size:56,weight:600,role:'t',maxW:W-x0-60});
         if(k===L.length-1) txt(ctx,addrTxt(s,'|  '),x0+w+16,y-2,{size:24,weight:500,color:W90,role:'a',maxW:Math.max(120,W-60-(x0+w+16))});
       });
     }
@@ -959,7 +977,7 @@ function wrapText(ctx,str,size,maxW){
 }
 // draws at any canvas size (main preview is full size, thumbnails are small)
 // each slide can pick its own template (empty = the template for all slides). the cover keeps it in st.coverTpl
-const TPLS = [['yoon','번호형'],['tomato','코스형'],['deon','감성형'],['center','가운데형'],['mag','매거진형'],['blog','블로그형']];
+const TPLS = [['yoon','번호형'],['tomato','코스형'],['deon','감성형'],['center','가운데형'],['mag','매거진형'],['blog','블로그형'],['toma','토마토']];
 const ownTpl = i => i===0 ? (st.coverTpl||'') : (st.slides[i]?.tpl||'');
 const setOwnTpl = (i,v) => { if(i===0) st.coverTpl = v; else if(st.slides[i]) st.slides[i].tpl = v; };
 // slide number counts only slides with the same template (cover not counted): yoon,mag,mag,yoon -> 1,1,2,2
@@ -978,7 +996,7 @@ function drawSlide(cv,s,i){
 // fonts: Google splits Korean faces by unicode range, so load with the real text
 let fontKey = '';
 async function ensureFonts(){
-  const all = [st.place, st.handle, st.addr, '📍➪', ...st.slides.map(s=>s.addr||''), SPARK, '0123456789|@', (st.style.avatar?.text||''), ...Object.values(st.cover),
+  const all = [st.place, st.handle, st.addr, '📍➪→▸•✦♥★', (st.style.magMark||''), ...st.slides.map(s=>s.addr||''), SPARK, '0123456789|@', (st.style.avatar?.text||''), ...Object.values(st.cover),
     ...st.slides.flatMap(s=>TEXT_KEYS.map(k=>s[k]))].join('');
   const fams = new Set(['"Noto Sans KR"','Montserrat','"Cormorant Garamond"']);
   const add = r => { if(r && r.font && r.font!=='auto') fams.add(r.font); };
@@ -1181,6 +1199,41 @@ function showTab(t){
   $('gridBtn').textContent = gridOpen ? '닫기' : '전체';
   if(t==='photo' && !gridOpen) scheduleRender();
 }
+// one place to unify fonts/sizes, number on/off, magazine mark
+function quickBox(){
+  const box = el('div',{class:'role'}), S = st.style;
+  box.append(el('div',{class:'rh'},[el('b',{text:'한 번에 바꾸기 (모든 글씨)'})]));
+  const fb = el('button',{type:'button',class:'fontBtn','aria-haspopup':'dialog'});
+  const fonts = new Set(ROLE_KEYS.filter(r=>r!=='h').map(r=>S.roles[r].font||'auto')), same = fonts.size===1 ? [...fonts][0] : null;
+  fb.append(el('span',{text: same ? fontLabel(same) : '여러 폰트 섞임', style: same && same!=='auto' ? `font-family:${same},var(--ui)` : ''}), el('small',{text:'모두 바꾸기 ▾'}));
+  fb.onclick = () => openFontSheet('모든 글씨', same || 'auto', v => {
+    ROLE_KEYS.forEach(r=>{ if(r!=='h') S.roles[r].font = v; });
+    st.slides.forEach(s=>s.ov && ROLE_KEYS.forEach(r=>{ if(s.ov[r]) delete s.ov[r].font; }));
+    saveStyle(); renderStyleTab(); scheduleRender(); });
+  box.append(el('div',{class:'hint',text:'폰트 (핸들 빼고 전부)'}), fb);
+  const sizes = ROLE_KEYS.filter(r=>r!=='h').map(r=>S.roles[r].size||1);
+  const allSize = { v: sizes.every(v=>v===sizes[0]) ? sizes[0] : 1 };
+  box.append(rangeRow('q-size','모든 글씨 크기',allSize.v,.6,1.6,.05,PCT,v=>{ ROLE_KEYS.forEach(r=>{ if(r!=='h') S.roles[r].size = v; });
+    st.slides.forEach(s=>s.ov && ROLE_KEYS.forEach(r=>{ if(s.ov[r]) delete s.ov[r].size; })); saveStyle(); scheduleRender(); }));
+  const nOv = st.slides.filter(s=>s.ov && Object.values(s.ov).some(o=>o && Object.keys(o).length)).length;
+  if(nOv) box.append(el('div',{class:'row'},[el('button',{type:'button',class:'sm',onclick:()=>{ st.slides.forEach(s=>s.ov=null); styleScope='all'; renderStyleTab(); scheduleRender(); }},[`장마다 따로 바꾼 글씨 지우기 (${nOv}장)`])]));
+  const used = t => st.slides.some((_,k)=>tplOf(k)===t);
+  if(['yoon','center','mag','toma'].some(used)){
+    const c = el('input',{type:'checkbox'}); c.checked = S.showNum!==false;
+    c.onchange = () => { S.showNum = c.checked; saveStyle(); scheduleRender(); };
+    box.append(el('div',{class:'chips'},[el('label',{class:'chip'},[c,'번호 넣기 (번호형·가운데형·매거진형·토마토)'])]));
+  }
+  if(used('mag')){
+    const cur = S.magMark ?? '➪', sw = el('div',{class:'chips'});
+    [['➪','➪'],['→','→'],['▸','▸'],['•','•'],['|','|'],['✦','✦'],['♥','♥'],['','없음']].forEach(([v,l])=>{
+      const r = el('input',{type:'radio',name:'magMark',value:v}); r.checked = cur===v;
+      r.onchange = () => { S.magMark = v; saveStyle(); fontKey=''; scheduleRender(); renderStyleTab(); }; sw.append(el('label',{class:'chip'},[r,l])); });
+    const own = el('input',{type:'text',maxlength:'3',autocomplete:'off',placeholder:'직접',style:'max-width:90px'}); own.value = ['➪','→','▸','•','|','✦','♥',''].includes(cur) ? '' : cur;
+    own.oninput = () => { S.magMark = own.value; saveStyle(); fontKey=''; scheduleRender(); };
+    box.append(el('div',{class:'hint',text:'매거진형 설명 앞 표시'}), sw, el('label',{class:'f'},['직접 넣기 (이모지도 돼요)',own]));
+  }
+  return box;
+}
 function renderStyleTab(){
   const P = $('styleDyn'); P.textContent = '';
   const s = curSlide(); if(!s) return;
@@ -1196,6 +1249,7 @@ function renderStyleTab(){
   const nOwn = st.slides.filter((_,k)=>ownTpl(k)).length;
   P.append(el('div',{class:'hint',text:'위 "템플릿"은 모든 장 기본이고, 여기서 고르면 이 장만 바뀌어요.' + (nOwn ? ` 지금 ${nOwn}장이 따로 골라져 있어요.` : '')}));
   if(nOwn) P.append(el('div',{class:'row'},[el('button',{type:'button',class:'sm',onclick:()=>{ st.slides.forEach((_,k)=>setOwnTpl(k,'')); renderEditor(); }},['장별 템플릿 모두 지우기'])]));
+  P.append(quickBox());
   const scope = el('div',{class:'chips'});
   [['all','모든 장'],['one','이 장만']].forEach(([v,l])=>{
     const inp = el('input',{type:'radio',name:'scope',value:v}); inp.checked = styleScope===v;
@@ -1760,8 +1814,8 @@ font 목록: ${FONTS.map(([v,l])=>`${JSON.stringify(v)}=${l}`).join(', ')}
 - style.shade: 사진 아래쪽 어둡게 하는 정도 0.3~1.6 (기본 1)
 - style.coverScale: 표지(썸네일) 제목만 키우는 배수 0.8~2.2 (기본 1.45, 조금=0.15, 많이=0.3씩)
 - style.tone: 문구 말투 요청(문자열). 예: "발랄하게", "반말로"
-- tpl: "yoon"(번호형) | "tomato"(코스형) | "deon"(감성형) | "center"(가운데형) | "mag"(매거진형) | "blog"(블로그형: 흰 배경·사진 액자·본문) — 2번 장부터(표지는 coverTpl 없으면 같이)
-- coverTpl: 표지만 다른 템플릿. "yoon"|"tomato"|"deon"|"center"|"mag"|"blog", 같게 하려면 ""
+- tpl: "yoon"(번호형) | "tomato"(코스형) | "deon"(감성형) | "center"(가운데형) | "mag"(매거진형) | "blog"(블로그형: 흰 배경·사진 액자·본문) | "toma"(토마토: 표지는 작은 윗줄·큰 두 줄 제목·| 아랫줄, 안쪽은 가운데형) — 2번 장부터(표지는 coverTpl 없으면 같이)
+- coverTpl: 표지만 다른 템플릿. "yoon"|"tomato"|"deon"|"center"|"mag"|"blog"|"toma", 같게 하려면 ""
 - slides[].tpl: 그 장(i, 0=표지)만 다른 템플릿, 모든 장과 같게 하려면 ""
 - place: 장소 이름, memo: 장소 설명(지역·특징 등 사용자가 알려준 사실)
 - cover: {kicker, title, sub, hook} 중 바꿀 것만 (hook은 두 줄 제목, 줄바꿈 \\n)
