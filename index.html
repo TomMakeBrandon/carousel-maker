@@ -339,6 +339,7 @@ body.p2{overflow:hidden;padding-bottom:0}
           <label class="chip"><input type="radio" name="tpl" value="mag">매거진형</label>
           <label class="chip"><input type="radio" name="tpl" value="blog">블로그형</label>
           <label class="chip"><input type="radio" name="tpl" value="toma">토마토</label>
+          <label class="chip"><input type="radio" name="tpl" value="jyeo">져니</label>
         </div>
       </div>
       <div id="styleDyn" style="display:flex;flex-direction:column;gap:14px"></div>
@@ -497,8 +498,9 @@ const st = {
 const saveStyle = () => LS.set('cm.style', JSON.stringify(st.style));
 let uid = 0;
 const newSlide = img => ({ id: ++uid, img, fx: .5, fy: .5, zoom: 1, ov: null, more: [],
-  en_title:'', en_sub:'', ko_title:'', ko1:'', ko2:'', addr:'' });
+  en_title:'', en_sub:'', ko_title:'', ko1:'', ko2:'', addr:'', num:'', area:'' });
 const TEXT_KEYS = ['en_title','en_sub','ko_title','ko1','ko2'];
+const OWN_KEYS = ['num','area']; // typed by the user only; AI copy never overwrites these
 const curSlide = () => st.slides[st.cur];
 let tab = LS.get('cm.tab') || 'text';
 let gridOpen = false;
@@ -513,6 +515,7 @@ const FIELDS = {
     center: [['kicker','윗줄'],['hook','제목 (엔터로 줄바꿈)',1],['sub','아랫줄']],
     mag:    [['kicker','윗줄'],['hook','제목 (엔터로 줄바꿈)',1],['sub','아랫줄 (➪ 뒤 문구)']],
     toma:   [['kicker','윗줄 (예: 서울·연남동 카페 추천)'],['hook','제목 (엔터로 줄바꿈)',1],['sub','아랫줄 ( | 뒤 문구)']],
+    jyeo:   [['kicker','윗줄 (예: 맛집 | 카페 | 숙소 추천)'],['hook','제목 (엔터로 줄바꿈)',1]],
     blog:   [['hook','맨 위 제목 (엔터로 줄바꿈)',1],['kicker','사진 아래 작은 설명'],['sub','본문 (엔터로 줄바꿈)',1]]
   },
   inner: {
@@ -522,6 +525,7 @@ const FIELDS = {
     center: [['ko_title','이름·제목 (주소 켜면 옆에 | 주소)',1],['ko1','설명 1'],['ko2','설명 2']],
     mag:    [['ko_title','이름·제목 (주소 켜면 옆에 | 주소)',1],['ko1','설명 1 (➪ 붙음)'],['ko2','설명 2']],
     toma:   [['ko_title','이름·제목 (주소 켜면 옆에 | 주소)',1],['ko1','설명 1'],['ko2','설명 2']],
+    jyeo:   [['num','번호 (비우면 자동)',false],['ko_title','장소 이름',false],['area','지역 (이름 옆에 | 지역)',false],['ko1','설명 (길면 자동 줄바꿈, 엔터도 돼요)',1],['ko2','설명 이어서 (없어도 돼요)']],
     blog:   [['ko_title','맨 위 제목 (#태그도 좋아요)',1],['ko1','사진 아래 작은 설명'],['ko2','본문 (엔터로 줄바꿈)',1]]
   }
 };
@@ -677,6 +681,29 @@ const DRAW = {
     const L = lines(c.hook, c.title||st.place);
     L.forEach((t,k)=>txt(ctx,t,50,last-(L.length-1-k)*lh,{size:76*CS,weight:800,role:'t'}));
     mlUp(ctx,c.kicker,52,last-(L.length-1)*lh-(82*T+6*K),{size:30*KS,weight:500,color:W90,role:'k'},40*K*KS);
+  },
+  // 져니: "number name | area" on a fixed line, description under it; cover = side bar + kicker + big title
+  jyeo(ctx,s,i,c){
+    const CS = coverK(i), T = sz('t')*CS, K = sz('k'), B = sz('b'), fam = 'Pretendard,'+F.ko;
+    if(i===0){
+      grad(ctx,.42,.92);
+      const L = lines(c.hook, c.title||st.place), lh = 83*T, last = 1160, first = last-(Math.max(L.length,1)-1)*lh;
+      L.forEach((t,k)=>txt(ctx,t,98,first+k*lh,{size:67*CS,weight:700,fam,ls:-3,maxW:W-150,role:'t'}));
+      const kick = mlUp(ctx,c.kicker,98,first-85*T,{size:36,weight:600,fam,ls:-1.5,maxW:W-150,role:'k'},46*K);
+      const ty = +RS('t').y||0, ky = +RS('k').y||0;
+      const top = kick.n ? Math.min(kick.first-29*K+ky, first-54*T+ty) : first-54*T+ty;
+      shadow(ctx,null); ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fillRect(46,top+st.style.textY,12,last+8+ty-top);
+      return;
+    }
+    grad(ctx,.48,.78);
+    const X = 85, right = 48, lhB = 58*B, body = wrapBody(ctx,[s.ko1,s.ko2].filter(Boolean).join('\n'),36*B,W-X-right,fam,-1.5).slice(0,7);
+    const y = 1053 - Math.max(0,body.length-4)*lhB; // 1~4 lines keep the name line fixed, more lines push it up
+    let x = X;
+    if(numOn()) x += txt(ctx,(s.num||'').trim()||String(numOf(i)),X,y-8*T,{size:35,weight:800,fam,role:'t'}) + 20;
+    const a = (s.area||'').trim(), name = lines(s.ko_title).join(' ');
+    x += txt(ctx,name,x,y,{size:43,weight:700,fam,ls:-2,maxW:W-x-right-(a?170:0),role:'t'}) + (name?18:0);
+    if(a) txt(ctx,'|  '+a,x,y-3,{size:31,weight:400,fam,ls:-1,maxW:W-x-right,role:'a'});
+    body.forEach((t,k)=>txt(ctx,t,X,y+6+58*B+k*lhB,{size:36,weight:400,fam,ls:-1.5,maxW:W-X-right+4,role:'b'}));
   },
   // centered: small number before the name, "| address" after it, description centered under it
   center(ctx,s,i,c){
@@ -960,6 +987,22 @@ function morePhotosBox(s,i){
   }
   return box;
 }
+// word wrap measured with the font the description really uses
+function wrapBody(ctx,str,size,maxW,fam,ls){
+  const f = RS('b').font, custom = f && f!=='auto';
+  ctx.font = `400 ${size}px ${custom ? f+','+F.ko : fam}`; if('letterSpacing' in ctx) ctx.letterSpacing = ls+'px';
+  const out = [];
+  for(const para of str.split('\n').map(t=>t.trim()).filter(Boolean)){
+    let line = '';
+    for(const word of para.split(' ')){
+      const t = line ? line+' '+word : word;
+      if(!line || ctx.measureText(t).width <= maxW) line = t; else { out.push(line); line = word; }
+    }
+    if(line) out.push(line);
+  }
+  if('letterSpacing' in ctx) ctx.letterSpacing = '0px';
+  return out;
+}
 // word wrap for long blog lines
 function wrapText(ctx,str,size,maxW){
   str = String(str||'').trim(); if(!str) return [];
@@ -977,7 +1020,7 @@ function wrapText(ctx,str,size,maxW){
 }
 // draws at any canvas size (main preview is full size, thumbnails are small)
 // each slide can pick its own template (empty = the template for all slides). the cover keeps it in st.coverTpl
-const TPLS = [['yoon','번호형'],['tomato','코스형'],['deon','감성형'],['center','가운데형'],['mag','매거진형'],['blog','블로그형'],['toma','토마토']];
+const TPLS = [['yoon','번호형'],['tomato','코스형'],['deon','감성형'],['center','가운데형'],['mag','매거진형'],['blog','블로그형'],['toma','토마토'],['jyeo','져니']];
 const ownTpl = i => i===0 ? (st.coverTpl||'') : (st.slides[i]?.tpl||'');
 const setOwnTpl = (i,v) => { if(i===0) st.coverTpl = v; else if(st.slides[i]) st.slides[i].tpl = v; };
 // slide number counts only slides with the same template (cover not counted): yoon,mag,mag,yoon -> 1,1,2,2
@@ -997,8 +1040,9 @@ function drawSlide(cv,s,i){
 let fontKey = '';
 async function ensureFonts(){
   const all = [st.place, st.handle, st.addr, '📍➪→▸•✦♥★', (st.style.magMark||''), ...st.slides.map(s=>s.addr||''), SPARK, '0123456789|@', (st.style.avatar?.text||''), ...Object.values(st.cover),
-    ...st.slides.flatMap(s=>TEXT_KEYS.map(k=>s[k]))].join('');
+    ...st.slides.flatMap(s=>[...TEXT_KEYS,...OWN_KEYS].map(k=>s[k]||''))].join('');
   const fams = new Set(['"Noto Sans KR"','Montserrat','"Cormorant Garamond"']);
+  if(st.slides.some((_,k)=>tplOf(k)==='jyeo')) fams.add('Pretendard');
   const add = r => { if(r && r.font && r.font!=='auto') fams.add(r.font); };
   ROLE_KEYS.forEach(r=>add(st.style.roles[r])); st.slides.forEach(s=>s.ov && ROLE_KEYS.forEach(r=>add(s.ov[r])));
   const uniq = [...new Set(all + all.toUpperCase())].join('');
@@ -1218,10 +1262,10 @@ function quickBox(){
   const nOv = st.slides.filter(s=>s.ov && Object.values(s.ov).some(o=>o && Object.keys(o).length)).length;
   if(nOv) box.append(el('div',{class:'row'},[el('button',{type:'button',class:'sm',onclick:()=>{ st.slides.forEach(s=>s.ov=null); styleScope='all'; renderStyleTab(); scheduleRender(); }},[`장마다 따로 바꾼 글씨 지우기 (${nOv}장)`])]));
   const used = t => st.slides.some((_,k)=>tplOf(k)===t);
-  if(['yoon','center','mag','toma'].some(used)){
+  if(['yoon','center','mag','toma','jyeo'].some(used)){
     const c = el('input',{type:'checkbox'}); c.checked = S.showNum!==false;
     c.onchange = () => { S.showNum = c.checked; saveStyle(); scheduleRender(); };
-    box.append(el('div',{class:'chips'},[el('label',{class:'chip'},[c,'번호 넣기 (번호형·가운데형·매거진형·토마토)'])]));
+    box.append(el('div',{class:'chips'},[el('label',{class:'chip'},[c,'번호 넣기 (번호형·가운데형·매거진형·토마토·져니)'])]));
   }
   if(used('mag')){
     const cur = S.magMark ?? '➪', sw = el('div',{class:'chips'});
@@ -1334,7 +1378,7 @@ function renderEditor(){
   P.append(el('div',{class:'lbl',text: i===0 ? '표지 문구' : `${i+1}번 장 문구`}));
   (i===0 ? FIELDS.cover[tplOf(0)].map(([k,l,m])=>field(st.cover,k,l,m,'cv'))
           : FIELDS.inner[tplOf(i)].map(([k,l,m])=>field(s,k,l,m,'s'+s.id))).forEach(f=>P.append(f));
-  if(i>0){
+  if(i>0 && tplOf(i)!=='jyeo'){ // 져니 has its own area box
     const cb = el('input',{type:'checkbox',id:'showAddr2'}); cb.checked = !!st.style.showAddr;
     cb.onchange = () => { st.style.showAddr = cb.checked; saveStyle(); syncInputs(); renderEditor(); };
     P.append(el('div',{class:'row',style:'justify-content:space-between'},[el('span',{class:'lbl',text:'주소 (번호 옆)'}), el('label',{class:'chip'},[cb,'주소 넣기'])]));
@@ -1814,12 +1858,12 @@ font 목록: ${FONTS.map(([v,l])=>`${JSON.stringify(v)}=${l}`).join(', ')}
 - style.shade: 사진 아래쪽 어둡게 하는 정도 0.3~1.6 (기본 1)
 - style.coverScale: 표지(썸네일) 제목만 키우는 배수 0.8~2.2 (기본 1.45, 조금=0.15, 많이=0.3씩)
 - style.tone: 문구 말투 요청(문자열). 예: "발랄하게", "반말로"
-- tpl: "yoon"(번호형) | "tomato"(코스형) | "deon"(감성형) | "center"(가운데형) | "mag"(매거진형) | "blog"(블로그형: 흰 배경·사진 액자·본문) | "toma"(토마토: 표지는 작은 윗줄·큰 두 줄 제목·| 아랫줄, 안쪽은 가운데형) — 2번 장부터(표지는 coverTpl 없으면 같이)
-- coverTpl: 표지만 다른 템플릿. "yoon"|"tomato"|"deon"|"center"|"mag"|"blog"|"toma", 같게 하려면 ""
+- tpl: "yoon"(번호형) | "tomato"(코스형) | "deon"(감성형) | "center"(가운데형) | "mag"(매거진형) | "blog"(블로그형: 흰 배경·사진 액자·본문) | "toma"(토마토: 표지는 작은 윗줄·큰 두 줄 제목·| 아랫줄, 안쪽은 가운데형) | "jyeo"(져니: 번호 이름 | 지역, 아래 설명) — 2번 장부터(표지는 coverTpl 없으면 같이)
+- coverTpl: 표지만 다른 템플릿. "yoon"|"tomato"|"deon"|"center"|"mag"|"blog"|"toma"|"jyeo", 같게 하려면 ""
 - slides[].tpl: 그 장(i, 0=표지)만 다른 템플릿, 모든 장과 같게 하려면 ""
 - place: 장소 이름, memo: 장소 설명(지역·특징 등 사용자가 알려준 사실)
 - cover: {kicker, title, sub, hook} 중 바꿀 것만 (hook은 두 줄 제목, 줄바꿈 \\n)
-- slides: [{i: 본문 번호(1부터), 바꿀 필드만: en_title, en_sub, ko_title, ko1, ko2}]
+- slides: [{i: 본문 번호(1부터), 바꿀 필드만: en_title, en_sub, ko_title, ko1, ko2, 져니 템플릿은 num(번호)·area(지역)도}]
 - caption: 게시물 캡션 전체를 고쳐 쓴 문자열 (캡션을 길게·짧게, 해시태그 변경, 정보 추가 요청일 때). 구성은 유지하고 사실은 지어내지 않는다.
 - regen: true → 사진을 다시 보고 모든 문구를 새로 쓴다. 지역·장소 설명·말투가 바뀌어 문구 전체에 반영해야 할 때, 또는 "다시 써줘"라고 할 때만.
 
@@ -1875,7 +1919,7 @@ function applyPatch(p){
   if(Array.isArray(p.slides)) p.slides.forEach(x=>{ const s = st.slides[Number(x?.i)]; if(!s) return; if(typeof x.tpl==='string' && (x.tpl==='' || DRAW[x.tpl])) setOwnTpl(Number(x.i), x.tpl); if(typeof x.addr==='string'){ s.addr = x.addr.slice(0,120); s.addrMode = 'own'; } if(['all','own','none'].includes(x.addrMode)) s.addrMode = x.addrMode; });
   if(p.cover && typeof p.cover==='object') for(const k of ['kicker','title','sub','hook']) if(typeof p.cover[k]==='string') st.cover[k]=p.cover[k];
   if(Array.isArray(p.slides)) p.slides.forEach(x=>{ const s = st.slides[Number(x?.i)]; if(!s || Number(x.i)<1) return;
-    for(const k of TEXT_KEYS) if(typeof x[k]==='string') s[k]=x[k]; });
+    for(const k of [...TEXT_KEYS,...OWN_KEYS]) if(typeof x[k]==='string') s[k]=x[k]; });
   if(typeof p.caption==='string' && p.caption.trim()){ st.caption = p.caption; $('caption').value = st.caption; }
   styleScope = curSlide()?.ov ? 'one' : 'all';
   syncInputs(); renderEditor();
@@ -2084,7 +2128,7 @@ $('saveBtn').onclick = async ()=>{
 const UNDO = { stack:[], last:null, timer:null, busy:false };
 function undoSnap(){
   return { refs: st.slides.flatMap(s=>[s, ...(s.more||[])]), j: JSON.stringify({ place:st.place, memo:st.memo, addr:st.addr, tpl:st.tpl, coverTpl:st.coverTpl, style:st.style, cover:st.cover, caption:st.caption,
-    s: st.slides.map(s=>({ id:s.id, fx:s.fx, fy:s.fy, zoom:s.zoom, more:(s.more||[]).map(m=>m.id), ov:s.ov, addr:s.addr||'', addrMode:s.addrMode||'', tpl:s.tpl||'', vlabel:s.vlabel||'', ...Object.fromEntries(TEXT_KEYS.map(k=>[k,s[k]])) })) }) };
+    s: st.slides.map(s=>({ id:s.id, fx:s.fx, fy:s.fy, zoom:s.zoom, more:(s.more||[]).map(m=>m.id), ov:s.ov, addr:s.addr||'', addrMode:s.addrMode||'', tpl:s.tpl||'', vlabel:s.vlabel||'', ...Object.fromEntries([...TEXT_KEYS,...OWN_KEYS].map(k=>[k,s[k]||""])) })) }) };
 }
 function undoBtnSync(){ $('undoBtn').disabled = !UNDO.stack.length; }
 function undoMark(){ if(UNDO.busy || loading || st.sample) return; clearTimeout(UNDO.timer); UNDO.timer = setTimeout(undoCommit, 500); }
@@ -2174,7 +2218,7 @@ async function saveNow(){
     await DB.put(
       { id: st.pid, name: st.place.trim() || '이름 없는 작업', updated: now, count: st.slides.length, thumb: tc.toDataURL('image/jpeg',.7) },
       { id: st.pid, place: st.place, memo: st.memo, addr: st.addr, tpl: st.tpl, coverTpl: st.coverTpl, style: st.style, cover: st.cover, caption: st.caption, cur: st.cur, res: RES, video: st.video,
-        slides: st.slides.map(s=>({ buf: s.buf, fx: s.fx, fy: s.fy, zoom: s.zoom, more: (s.more||[]).map(m=>({ buf:m.buf, fx:m.fx, fy:m.fy, zoom:m.zoom })), ov: s.ov, addr: s.addr||'', addrMode: s.addrMode||'', tpl: s.tpl||'', vlabel: s.vlabel||'', ...Object.fromEntries(TEXT_KEYS.map(k=>[k, s[k]])) })) }
+        slides: st.slides.map(s=>({ buf: s.buf, fx: s.fx, fy: s.fy, zoom: s.zoom, more: (s.more||[]).map(m=>({ buf:m.buf, fx:m.fx, fy:m.fy, zoom:m.zoom })), ov: s.ov, addr: s.addr||'', addrMode: s.addrMode||'', tpl: s.tpl||'', vlabel: s.vlabel||'', ...Object.fromEntries([...TEXT_KEYS,...OWN_KEYS].map(k=>[k, s[k]||''])) })) }
     );
     if(page===2 && !$('saveStatus').dataset.busy) $('saveStatus').textContent = `자동 저장 ${hhmm(now).split(' ')[1]}`;
   } catch(e){ if(page===2) $('saveStatus').textContent = '자동 저장 실패'; }
@@ -2194,7 +2238,7 @@ async function openProject(id){
       try {
         const s = newSlide(await shrink(await loadImg(url), 1800));
         Object.assign(s, { fx:x.fx ?? .5, fy:x.fy ?? .5, zoom:x.zoom ?? 1, ov:x.ov || null, buf:x.buf, addr:x.addr || '', addrMode:x.addrMode || '', tpl:x.tpl || '', vlabel:x.vlabel || '' });
-        TEXT_KEYS.forEach(k=>s[k] = x[k] || '');
+        [...TEXT_KEYS,...OWN_KEYS].forEach(k=>s[k] = x[k] || '');
         for(const y of x.more||[]){ const u2 = URL.createObjectURL(new Blob([y.buf],{type:'image/jpeg'}));
           try { const m = newSlide(await shrink(await loadImg(u2), 1800)); Object.assign(m,{ fx:y.fx ?? .5, fy:y.fy ?? .5, zoom:y.zoom ?? 1, buf:y.buf }); s.more.push(m); }
           catch(e){} finally { URL.revokeObjectURL(u2); } }
