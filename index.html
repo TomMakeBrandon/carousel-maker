@@ -14,10 +14,16 @@
 <meta name="theme-color" content="#fff7f2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Montserrat:wght@500;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Do+Hyeon&family=Gowun+Dodum&family=Jua&family=Nanum+Myeongjo:wght@400;700;800&family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Montserrat:wght@500;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Do+Hyeon&family=Gowun+Dodum&family=Jua&family=Nanum+Myeongjo:wght@400;700;800&family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&family=Asta+Sans:wght@400;500;700;800&display=swap">
 <style>
 /* Pretendard (SIL OFL 1.1, fonts/Pretendard-LICENSE.txt), self-hosted variable font */
 @font-face{font-family:'Pretendard';font-weight:45 920;font-style:normal;font-display:swap;src:url('fonts/PretendardVariable.woff2') format('woff2-variations'),url('fonts/PretendardVariable.woff2') format('woff2')}
+/* Neujot, Gamdasal, Hangullim by Disset (SIL OFL 1.1, fonts/*-LICENSE.txt), self-hosted */
+@font-face{font-family:'Neujot';font-weight:400;font-style:normal;font-display:swap;src:url('fonts/Neujot-Regular.woff2') format('woff2')}
+@font-face{font-family:'Neujot';font-weight:700;font-style:normal;font-display:swap;src:url('fonts/Neujot-Bold.woff2') format('woff2')}
+@font-face{font-family:'Gamdasal';font-weight:400;font-style:normal;font-display:swap;src:url('fonts/Gamdasal.woff2') format('woff2')}
+@font-face{font-family:'Hangullim';font-weight:400;font-style:normal;font-display:swap;src:url('fonts/Hangullim-Regular.woff2') format('woff2')}
+@font-face{font-family:'Hangullim';font-weight:700;font-style:normal;font-display:swap;src:url('fonts/Hangullim-Bold.woff2') format('woff2')}
 /* Layout: setup panel on top; once photos exist, an editor whose preview + slide nav + tabs stick to the top while only the tab content scrolls; sticky save bar at the bottom. */
 /* Soft pastel "mochi" look: milky ground, pink primary, sky-blue and butter accents, round type, pill buttons, sticker shadows. */
 :root{
@@ -332,14 +338,9 @@ body.p2{overflow:hidden;padding-bottom:0}
       <div>
         <div class="lbl" style="margin-bottom:8px">템플릿</div>
         <div class="chips">
-          <label class="chip"><input type="radio" name="tpl" value="yoon">번호형</label>
-          <label class="chip"><input type="radio" name="tpl" value="tomato">코스형</label>
-          <label class="chip"><input type="radio" name="tpl" value="deon">감성형</label>
-          <label class="chip"><input type="radio" name="tpl" value="center">가운데형</label>
-          <label class="chip"><input type="radio" name="tpl" value="mag">매거진형</label>
-          <label class="chip"><input type="radio" name="tpl" value="blog">블로그형</label>
-          <label class="chip"><input type="radio" name="tpl" value="toma">토마토</label>
           <label class="chip"><input type="radio" name="tpl" value="jyeo">져니</label>
+          <label class="chip"><input type="radio" name="tpl" value="toma">토마토</label>
+          <label class="chip"><input type="radio" name="tpl" value="blog">블로그형</label>
         </div>
       </div>
       <div id="styleDyn" style="display:flex;flex-direction:column;gap:14px"></div>
@@ -449,11 +450,13 @@ const F = {
   sc: '"Cormorant Garamond",Georgia,serif'
 };
 const FONTS = [
-  ['auto','템플릿 기본'], ['"Noto Sans KR"','고딕'], ['Pretendard','프리텐다드'], ['"Do Hyeon"','굵은 고딕'], ['"Gowun Dodum"','둥근 고딕'],
+  ['auto','템플릿 기본'], ['"Noto Sans KR"','고딕'], ['Pretendard','프리텐다드'],
+  ['Neujot','느좋체'], ['Gamdasal','감다살체'], ['Hangullim','한굴림체'], ['"Asta Sans"','아스타산스'],
+  ['"Do Hyeon"','굵은 고딕'], ['"Gowun Dodum"','둥근 고딕'],
   ['"Jua"','귀여운체'], ['"Nanum Myeongjo"','명조'], ['"Gowun Batang"','바탕'], ['"Nanum Pen Script"','손글씨'],
   ['Montserrat','영문 모던'], ['"Cormorant Garamond"','영문 클래식']
 ];
-const FONT_NOTE = { 'auto':'템플릿에 맞춘 글씨', '"Noto Sans KR"':'깔끔한 기본 글씨', 'Pretendard':'요즘 많이 쓰는 반듯한 고딕', '"Do Hyeon"':'두껍고 눈에 띄는 글씨', '"Gowun Dodum"':'부드럽고 둥근 글씨',
+const FONT_NOTE = { 'auto':'템플릿에 맞춘 글씨', '"Noto Sans KR"':'깔끔한 기본 글씨', 'Pretendard':'요즘 많이 쓰는 반듯한 고딕', 'Neujot':'세로로 길쭉한 자막 글씨', 'Gamdasal':'세로로 길고 끝이 둥근 글씨', 'Hangullim':'옆으로 넓은 글씨', '"Asta Sans"':'깔끔하고 단정한 고딕', '"Do Hyeon"':'두껍고 눈에 띄는 글씨', '"Gowun Dodum"':'부드럽고 둥근 글씨',
   '"Jua"':'동글동글 귀여운 글씨', '"Nanum Myeongjo"':'책 같은 단정한 글씨', '"Gowun Batang"':'따뜻한 감성 글씨', '"Nanum Pen Script"':'손으로 쓴 글씨',
   'Montserrat':'영어용 · 한글은 고딕', '"Cormorant Garamond"':'영어용 · 한글은 고딕' };
 const fontLabel = v => (FONTS.find(f=>f[0]===v)||FONTS[0])[1];
@@ -469,6 +472,9 @@ const LS = {
 const $ = id => document.getElementById(id);
 
 // ---------- state ----------
+// templates offered on screen. the others are hidden, but still drawn so older saved work looks the same
+const SHOWN = ['jyeo','toma','blog'];
+const shownTpl = v => SHOWN.includes(v) ? v : SHOWN[0];
 const ROLE0 = () => ({ font:'auto', color:null, size:1, stroke:0, strokeColor:'#111111', shadow:1, y:0 });
 const STROKE_SW = ['#111111','#ffffff','#ff8fa8','#ffe58a','#7a4b3a'];
 // logo stamp: pos 'top' | 'bottom', size = width share of the slide, x/y = nudge in px
@@ -490,7 +496,7 @@ function loadStyle(){
   return s;
 }
 const st = {
-  place: '', memo: '', addr: '', handle: LS.get('cm.handle') || '', tpl: LS.get('cm.tpl') || 'yoon', coverTpl: '',
+  place: '', memo: '', addr: '', handle: LS.get('cm.handle') || '', tpl: shownTpl(LS.get('cm.tpl')), coverTpl: '',
   style: loadStyle(),
   cover: { kicker:'', title:'', sub:'', hook:'' },
   slides: [], cur: 0, caption: '', sample: false
@@ -562,6 +568,8 @@ function grad(ctx,from,a){
   g.addColorStop(0,'rgba(0,0,0,0)'); g.addColorStop(.55,`rgba(0,0,0,${a*.6})`); g.addColorStop(1,`rgba(0,0,0,${a})`);
   ctx.fillStyle = g; ctx.fillRect(0,H*from,W,H*(1-from)+1);
 }
+// narrow faces are already tight: no negative letter spacing on them
+const lsFor = (font,ls) => font && /Neujot|Gamdasal/.test(font) ? Math.max(0,ls) : ls;
 // o.role: 't' | 'k' | 'b' | 'h' (styled) or none (fixed look). o.fixed: ignore vertical offset.
 function txt(ctx,str,x,y,o){
   if(!str) return 0;
@@ -572,10 +580,10 @@ function txt(ctx,str,x,y,o){
   const custom = rs && rs.font && rs.font!=='auto';
   const fam = custom ? `${rs.font},${F.ko}` : (o.fam||F.ko);
   const italic = o.italic && !custom;
-  const w = custom && /Pen Script|Jua|Do Hyeon|Gowun Dodum/.test(rs.font) ? 400 : (o.weight||400);
+  const w = custom && /Pen Script|Jua|Do Hyeon|Gowun Dodum|Gamdasal/.test(rs.font) ? 400 : (o.weight||400);
   const color = (rs && rs.color) || o.color || '#fff';
   const maxW = o.maxW||W-144;
-  const set = () => { ctx.font = `${italic?'italic ':''}${w} ${s}px ${fam}`; if('letterSpacing' in ctx) ctx.letterSpacing = (o.ls||0)+'px'; };
+  const set = () => { ctx.font = `${italic?'italic ':''}${w} ${s}px ${fam}`; if('letterSpacing' in ctx) ctx.letterSpacing = lsFor(custom && rs.font, o.ls||0)+'px'; };
   set(); while(ctx.measureText(str).width > maxW && s > 12){ s -= 2; set(); }
   const sk = rs ? Math.max(0, +rs.stroke || 0) : 0;
   const lv = rs ? (rs.shadow ?? 1) : 1;
@@ -990,7 +998,7 @@ function morePhotosBox(s,i){
 // word wrap measured with the font the description really uses
 function wrapBody(ctx,str,size,maxW,fam,ls){
   const f = RS('b').font, custom = f && f!=='auto';
-  ctx.font = `400 ${size}px ${custom ? f+','+F.ko : fam}`; if('letterSpacing' in ctx) ctx.letterSpacing = ls+'px';
+  ctx.font = `400 ${size}px ${custom ? f+','+F.ko : fam}`; if('letterSpacing' in ctx) ctx.letterSpacing = lsFor(custom && f, ls)+'px';
   const out = [];
   for(const para of str.split('\n').map(t=>t.trim()).filter(Boolean)){
     let line = '';
@@ -1265,7 +1273,7 @@ function quickBox(){
   if(['yoon','center','mag','toma','jyeo'].some(used)){
     const c = el('input',{type:'checkbox'}); c.checked = S.showNum!==false;
     c.onchange = () => { S.showNum = c.checked; saveStyle(); scheduleRender(); };
-    box.append(el('div',{class:'chips'},[el('label',{class:'chip'},[c,'번호 넣기 (번호형·가운데형·매거진형·토마토·져니)'])]));
+    box.append(el('div',{class:'chips'},[el('label',{class:'chip'},[c,'번호 넣기'])]));
   }
   if(used('mag')){
     const cur = S.magMark ?? '➪', sw = el('div',{class:'chips'});
@@ -1284,7 +1292,7 @@ function renderStyleTab(){
   const ci = st.cur, mine = ownTpl(ci);
   P.append(el('div',{class:'lbl',text:(ci===0?'표지':`${ci+1}번 장`)+' 템플릿'}));
   const ct = el('div',{class:'chips'});
-  [['','모든 장과 같게'],...TPLS].forEach(([v,l])=>{
+  [['','모든 장과 같게'],...SHOWN.map(v=>TPLS.find(t=>t[0]===v))].forEach(([v,l])=>{
     const inp = el('input',{type:'radio',name:'slideTpl',value:v}); inp.checked = mine===v;
     inp.onchange = () => { setOwnTpl(ci,v); renderEditor(); };
     ct.append(el('label',{class:'chip'},[inp,l]));
@@ -1858,8 +1866,8 @@ font 목록: ${FONTS.map(([v,l])=>`${JSON.stringify(v)}=${l}`).join(', ')}
 - style.shade: 사진 아래쪽 어둡게 하는 정도 0.3~1.6 (기본 1)
 - style.coverScale: 표지(썸네일) 제목만 키우는 배수 0.8~2.2 (기본 1.45, 조금=0.15, 많이=0.3씩)
 - style.tone: 문구 말투 요청(문자열). 예: "발랄하게", "반말로"
-- tpl: "yoon"(번호형) | "tomato"(코스형) | "deon"(감성형) | "center"(가운데형) | "mag"(매거진형) | "blog"(블로그형: 흰 배경·사진 액자·본문) | "toma"(토마토: 표지는 작은 윗줄·큰 두 줄 제목·| 아랫줄, 안쪽은 가운데형) | "jyeo"(져니: 번호 이름 | 지역, 아래 설명) — 2번 장부터(표지는 coverTpl 없으면 같이)
-- coverTpl: 표지만 다른 템플릿. "yoon"|"tomato"|"deon"|"center"|"mag"|"blog"|"toma"|"jyeo", 같게 하려면 ""
+- tpl: "jyeo"(져니: 번호 이름 | 지역, 아래 설명) | "toma"(토마토: 표지는 작은 윗줄·큰 두 줄 제목·| 아랫줄, 안쪽은 가운데형) | "blog"(블로그형: 흰 배경·사진 액자·본문) — 2번 장부터(표지는 coverTpl 없으면 같이). 이 셋 말고 다른 템플릿은 없다
+- coverTpl: 표지만 다른 템플릿. "jyeo"|"toma"|"blog", 같게 하려면 ""
 - slides[].tpl: 그 장(i, 0=표지)만 다른 템플릿, 모든 장과 같게 하려면 ""
 - place: 장소 이름, memo: 장소 설명(지역·특징 등 사용자가 알려준 사실)
 - cover: {kicker, title, sub, hook} 중 바꿀 것만 (hook은 두 줄 제목, 줄바꿈 \\n)
@@ -1912,11 +1920,11 @@ function applyPatch(p){
     s.ov = s.ov || {};
     for(const r of ROLE_KEYS){ const c = cleanRole(x.roles?.[r]); if(Object.keys(c).length) s.ov[r] = { ...(s.ov[r]||{}), ...c }; }
   });
-  if(p.tpl && DRAW[p.tpl] && p.tpl!==st.tpl){ st.tpl = p.tpl; LS.set('cm.tpl',st.tpl); }
-  if(typeof p.coverTpl==='string' && (p.coverTpl==='' || DRAW[p.coverTpl])) st.coverTpl = p.coverTpl;
+  if(SHOWN.includes(p.tpl) && p.tpl!==st.tpl){ st.tpl = p.tpl; LS.set('cm.tpl',st.tpl); }
+  if(typeof p.coverTpl==='string' && (p.coverTpl==='' || SHOWN.includes(p.coverTpl))) st.coverTpl = p.coverTpl;
   if(typeof p.place==='string' && p.place.trim()) st.place = p.place.trim();
   if(typeof p.memo==='string') st.memo = p.memo.slice(0,400);
-  if(Array.isArray(p.slides)) p.slides.forEach(x=>{ const s = st.slides[Number(x?.i)]; if(!s) return; if(typeof x.tpl==='string' && (x.tpl==='' || DRAW[x.tpl])) setOwnTpl(Number(x.i), x.tpl); if(typeof x.addr==='string'){ s.addr = x.addr.slice(0,120); s.addrMode = 'own'; } if(['all','own','none'].includes(x.addrMode)) s.addrMode = x.addrMode; });
+  if(Array.isArray(p.slides)) p.slides.forEach(x=>{ const s = st.slides[Number(x?.i)]; if(!s) return; if(typeof x.tpl==='string' && (x.tpl==='' || SHOWN.includes(x.tpl))) setOwnTpl(Number(x.i), x.tpl); if(typeof x.addr==='string'){ s.addr = x.addr.slice(0,120); s.addrMode = 'own'; } if(['all','own','none'].includes(x.addrMode)) s.addrMode = x.addrMode; });
   if(p.cover && typeof p.cover==='object') for(const k of ['kicker','title','sub','hook']) if(typeof p.cover[k]==='string') st.cover[k]=p.cover[k];
   if(Array.isArray(p.slides)) p.slides.forEach(x=>{ const s = st.slides[Number(x?.i)]; if(!s || Number(x.i)<1) return;
     for(const k of [...TEXT_KEYS,...OWN_KEYS]) if(typeof x[k]==='string') s[k]=x[k]; });
@@ -2262,6 +2270,7 @@ async function openProject(id){
 async function newProject(){
   if(saveTimer || saving) await flushSave();
   st.pid = null; LS.del('cm.pid');
+  st.tpl = shownTpl(st.tpl); LS.set('cm.tpl', st.tpl);
   st.coverTpl = ''; st.place = ''; st.memo = ''; st.addr = ''; st.cover = { kicker:'', title:'', sub:'', hook:'' }; st.caption = ''; $('caption').value = '';
   st.slides = []; st.cur = 0; st.sample = false; RES = null; showResearch();
   syncInputs(); renderEditor(); renderProjects(); undoReset(); window.scrollTo(0,0); $('place').focus();
