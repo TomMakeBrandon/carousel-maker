@@ -14,7 +14,7 @@
 <meta name="theme-color" content="#fff7f2">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;800&family=Montserrat:wght@500;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Do+Hyeon&family=Gowun+Dodum&family=Jua&family=Nanum+Myeongjo:wght@400;700;800&family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&family=Asta+Sans:wght@400;500;700;800&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;800;900&family=Montserrat:wght@500;700;800&family=Cormorant+Garamond:ital,wght@0,500;0,700;1,500&family=Do+Hyeon&family=Gowun+Dodum&family=Jua&family=Nanum+Myeongjo:wght@400;700;800&family=Gowun+Batang:wght@400;700&family=Nanum+Pen+Script&family=Asta+Sans:wght@300;400;500;700;800&display=swap">
 <style>
 /* Pretendard (SIL OFL 1.1, fonts/Pretendard-LICENSE.txt), self-hosted variable font */
 @font-face{font-family:'Pretendard';font-weight:45 920;font-style:normal;font-display:swap;src:url('fonts/PretendardVariable.woff2') format('woff2-variations'),url('fonts/PretendardVariable.woff2') format('woff2')}
@@ -475,18 +475,21 @@ const $ = id => document.getElementById(id);
 // templates offered on screen. the others are hidden, but still drawn so older saved work looks the same
 const SHOWN = ['jyeo','toma','blog'];
 const shownTpl = v => SHOWN.includes(v) ? v : SHOWN[0];
-const ROLE0 = () => ({ font:'auto', color:null, size:1, stroke:0, strokeColor:'#111111', shadow:1, y:0 });
+const ROLE0 = () => ({ font:'auto', color:null, size:1, stroke:0, strokeColor:'#111111', shadow:1, y:0, weight:null });
+// weight: null = the template's own. a font without that weight uses its nearest one
+const WEIGHTS = [[null,'기본'],[300,'얇게'],[400,'보통'],[700,'굵게'],[900,'아주 굵게']];
+const ONE_WEIGHT = /Pen Script|Jua|Do Hyeon|Gowun Dodum|Gamdasal/;
 const STROKE_SW = ['#111111','#ffffff','#ff8fa8','#ffe58a','#7a4b3a'];
 // logo stamp: pos 'top' | 'bottom', size = width share of the slide, x/y = nudge in px
 const LOGO0 = () => ({ on:false, pos:'top', size:.26, color:'#ffffff', x:0, y:0, op:1, cover:true });
 // blog profile circle: mode 'text' (letters like "y.") | 'image'
 const AVA0 = () => ({ mode:'text', text:'y.', bg:'#ffffff', fg:'#111111', ring:true });
-const STYLE0 = () => ({ showNum:true, magMark:'➪', avatar:AVA0(), logo:LOGO0(), showHandle:true, showAddr:false, textY:0, shade:1, tone:'', coverScale:1.45, roles:{ t:ROLE0(), k:ROLE0(), b:ROLE0(), a:ROLE0(), h:ROLE0() } });
+const STYLE0 = () => ({ showNum:true, showBar:true, magMark:'➪', avatar:AVA0(), logo:LOGO0(), showHandle:true, showAddr:false, textY:0, shade:1, tone:'', coverScale:1.45, roles:{ t:ROLE0(), k:ROLE0(), b:ROLE0(), a:ROLE0(), h:ROLE0() } });
 function loadStyle(){
   const s = STYLE0();
   try {
     const o = JSON.parse(LS.get('cm.style')||'{}');
-    for(const k of ['showHandle','showAddr','textY','shade','tone','coverScale','showNum','magMark']) if(o[k]!=null) s[k]=o[k];
+    for(const k of ['showHandle','showAddr','textY','shade','tone','coverScale','showNum','showBar','magMark']) if(o[k]!=null) s[k]=o[k];
     if(o.logo) s.logo = { ...LOGO0(), ...o.logo };
     if(o.avatar) s.avatar = { ...AVA0(), ...o.avatar };
     if(o.roles) for(const r of ROLE_KEYS) if(o.roles[r]) s.roles[r] = { ...ROLE0(), ...o.roles[r] };
@@ -580,7 +583,7 @@ function txt(ctx,str,x,y,o){
   const custom = rs && rs.font && rs.font!=='auto';
   const fam = custom ? `${rs.font},${F.ko}` : (o.fam||F.ko);
   const italic = o.italic && !custom;
-  const w = custom && /Pen Script|Jua|Do Hyeon|Gowun Dodum|Gamdasal/.test(rs.font) ? 400 : (o.weight||400);
+  const w = custom && ONE_WEIGHT.test(rs.font) ? 400 : ((rs && rs.weight) || o.weight || 400);
   const color = (rs && rs.color) || o.color || '#fff';
   const maxW = o.maxW||W-144;
   const set = () => { ctx.font = `${italic?'italic ':''}${w} ${s}px ${fam}`; if('letterSpacing' in ctx) ctx.letterSpacing = lsFor(custom && rs.font, o.ls||0)+'px'; };
@@ -695,9 +698,11 @@ const DRAW = {
     const CS = coverK(i), T = sz('t')*CS, K = sz('k'), B = sz('b'), fam = 'Pretendard,'+F.ko;
     if(i===0){
       grad(ctx,.42,.92);
+      const bar = st.style.showBar !== false, X0 = bar ? 98 : 85; // no bar: line up with the inner slides
       const L = lines(c.hook, c.title||st.place), lh = 83*T, last = 1160, first = last-(Math.max(L.length,1)-1)*lh;
-      L.forEach((t,k)=>txt(ctx,t,98,first+k*lh,{size:67*CS,weight:700,fam,ls:-3,maxW:W-150,role:'t'}));
-      const kick = mlUp(ctx,c.kicker,98,first-85*T,{size:36,weight:600,fam,ls:-1.5,maxW:W-150,role:'k'},46*K);
+      L.forEach((t,k)=>txt(ctx,t,X0,first+k*lh,{size:67*CS,weight:800,fam,ls:-3,maxW:W-150,role:'t'}));
+      const kick = mlUp(ctx,c.kicker,X0,first-85*T,{size:36,weight:400,fam,ls:-1.5,maxW:W-150,role:'k'},46*K);
+      if(!bar) return;
       const ty = +RS('t').y||0, ky = +RS('k').y||0;
       const top = kick.n ? Math.min(kick.first-29*K+ky, first-54*T+ty) : first-54*T+ty;
       shadow(ctx,null); ctx.fillStyle = 'rgba(255,255,255,.92)'; ctx.fillRect(46,top+st.style.textY,12,last+8+ty-top);
@@ -997,8 +1002,8 @@ function morePhotosBox(s,i){
 }
 // word wrap measured with the font the description really uses
 function wrapBody(ctx,str,size,maxW,fam,ls){
-  const f = RS('b').font, custom = f && f!=='auto';
-  ctx.font = `400 ${size}px ${custom ? f+','+F.ko : fam}`; if('letterSpacing' in ctx) ctx.letterSpacing = lsFor(custom && f, ls)+'px';
+  const f = RS('b').font, custom = f && f!=='auto', w = custom && ONE_WEIGHT.test(f) ? 400 : (RS('b').weight || 400);
+  ctx.font = `${w} ${size}px ${custom ? f+','+F.ko : fam}`; if('letterSpacing' in ctx) ctx.letterSpacing = lsFor(custom && f, ls)+'px';
   const out = [];
   for(const para of str.split('\n').map(t=>t.trim()).filter(Boolean)){
     let line = '';
@@ -1051,13 +1056,14 @@ async function ensureFonts(){
     ...st.slides.flatMap(s=>[...TEXT_KEYS,...OWN_KEYS].map(k=>s[k]||''))].join('');
   const fams = new Set(['"Noto Sans KR"','Montserrat','"Cormorant Garamond"']);
   if(st.slides.some((_,k)=>tplOf(k)==='jyeo')) fams.add('Pretendard');
-  const add = r => { if(r && r.font && r.font!=='auto') fams.add(r.font); };
+  const wts = new Set([400,500,600,700,800]);
+  const add = r => { if(r && r.font && r.font!=='auto') fams.add(r.font); if(r && r.weight) wts.add(r.weight); };
   ROLE_KEYS.forEach(r=>add(st.style.roles[r])); st.slides.forEach(s=>s.ov && ROLE_KEYS.forEach(r=>add(s.ov[r])));
   const uniq = [...new Set(all + all.toUpperCase())].join('');
-  const key = uniq + [...fams].join();
+  const key = uniq + [...fams].join() + [...wts].join();
   if(key === fontKey) return; fontKey = key;
   const specs = [];
-  for(const f of fams) for(const w of [400,500,700,800]) specs.push(`${w} 30px ${f}`);
+  for(const f of fams) for(const w of wts) specs.push(`${w} 30px ${f}`);
   specs.push('italic 500 30px "Cormorant Garamond"');
   try { await Promise.all(specs.map(sp=>document.fonts.load(sp, uniq))); } catch(e){}
 }
@@ -1135,9 +1141,14 @@ function roleEditor(target, isOv, idp){
       sel.append(el('span',{text:fontLabel(f),style: f==='auto' ? '' : `font-family:${f},var(--ui)`}), el('small',{text:'바꾸기 ▾'}));
       sel.setAttribute('aria-label',`${name} 폰트: ${fontLabel(f)}, 바꾸기`); };
     showFont();
-    sel.onclick = () => openFontSheet(name, cur().font || 'auto', v => { set('font', v); showFont(); });
+    sel.onclick = () => openFontSheet(name, cur().font || 'auto', v => { set('font', v); showFont(); paintW(); });
     const live = (k,v) => { target[r][k] = v; if(!isOv) saveStyle(); scheduleRender(); };
     const sizeRow = rangeRow(`${idp}-${r}-size`,'크기',cur().size,.6,1.6,.05,PCT,v=>live('size',v));
+    const wRow = el('div',{class:'chips'}), wNote = el('div',{class:'hint'});
+    const paintW = () => { wRow.textContent = ''; wRow.append(el('span',{class:'hint',text:'굵기'}));
+      WEIGHTS.forEach(([v,l])=>{ const i = el('input',{type:'radio',name:`${idp}-${r}-weight`,value:String(v||'')}); i.checked = (cur().weight||null)===v;
+        i.onchange = () => live('weight',v); wRow.append(el('label',{class:'chip'},[i,l])); });
+      const f = cur().font||'auto'; wNote.textContent = ONE_WEIGHT.test(f) ? '이 폰트는 굵기가 한 가지예요.' : /Neujot|Hangullim/.test(f) ? '이 폰트는 보통·굵게 두 가지예요.' : ''; wNote.hidden = !wNote.textContent; };
     const strokeRow = rangeRow(`${idp}-${r}-stroke`,'획 두께',cur().stroke||0,0,16,1,v=>v?v+'px':'없음',v=>{ live('stroke',v); skBox.hidden = !v; });
     const shadowRow = rangeRow(`${idp}-${r}-shadow`,'그림자',cur().shadow ?? 1,0,3,.1,v=>v?PCT(v):'없음',v=>live('shadow',v));
     const yRow = rangeRow(`${idp}-${r}-y`,'높이',cur().y||0,-400,400,5,UPDOWN,v=>live('y',v));
@@ -1150,7 +1161,7 @@ function roleEditor(target, isOv, idp){
       pk.oninput = () => live('strokeColor',pk.value); pk.onchange = paintSk;
       skBox.append(pk);
     };
-    paintSk();
+    paintSk(); paintW();
     const sw = el('div',{class:'sw'});
     const paint = () => {
       sw.textContent = ''; const c = cur().color;
@@ -1164,7 +1175,7 @@ function roleEditor(target, isOv, idp){
     paint();
     box.append(el('div',{class:'role'},[
       el('div',{class:'rh'},[el('b',{text:name}), sel]),
-      sizeRow, yRow, sw, strokeRow, skBox, shadowRow
+      wRow, wNote, sizeRow, yRow, sw, strokeRow, skBox, shadowRow
     ]));
   });
   return box;
@@ -1274,6 +1285,11 @@ function quickBox(){
     const c = el('input',{type:'checkbox'}); c.checked = S.showNum!==false;
     c.onchange = () => { S.showNum = c.checked; saveStyle(); scheduleRender(); };
     box.append(el('div',{class:'chips'},[el('label',{class:'chip'},[c,'번호 넣기'])]));
+  }
+  if(tplOf(0)==='jyeo'){
+    const c = el('input',{type:'checkbox'}); c.checked = S.showBar!==false;
+    c.onchange = () => { S.showBar = c.checked; saveStyle(); scheduleRender(); };
+    box.append(el('div',{class:'chips'},[el('label',{class:'chip'},[c,'표지 제목 옆 세로 막대'])]));
   }
   if(used('mag')){
     const cur = S.magMark ?? '➪', sw = el('div',{class:'chips'});
@@ -1854,6 +1870,7 @@ ${JSON.stringify(now)}
 각 파트 설정: font(아래 목록 중 하나), color("#rrggbb" 또는 null=템플릿 기본), size(0.6~1.6, 조금=0.1, 많이=0.25씩),
   stroke(글씨 테두리 획 두께 px, 0=없음, 0~16, 보통 4, 굵게 8), strokeColor("#rrggbb", 기본 #111111),
   shadow(그림자 세기 0~3, 0=없음, 기본 1, 진하게 2),
+  weight(굵기: 300=얇게, 400=보통, 700=굵게, 900=아주 굵게, null=템플릿 기본),
   y(그 파트만 세로 위치 px, 음수=위로, -400~400, 조금=20, 많이=60씩. 글씨 전체를 옮길 땐 style.textY)
 font 목록: ${FONTS.map(([v,l])=>`${JSON.stringify(v)}=${l}`).join(', ')}
 
@@ -1862,6 +1879,7 @@ font 목록: ${FONTS.map(([v,l])=>`${JSON.stringify(v)}=${l}`).join(', ')}
 - slideRoles: 특정 장만 다르게. [{"i":장 번호(0=표지, 1부터 본문), "roles":{"t":{"color":"#111111"}}}]. "이 장", "지금 장"은 currentSlide. 그 장의 따로 설정을 없애려면 "roles":null
 - style.showHandle: 핸들(@계정) 표시 true/false
 - style.showAddr: 본문 장 번호 옆 주소 표시 true/false. addr: 기본 주소 문자열. 장마다 다른 주소는 slides의 addr 필드, 특정 장만 주소를 빼려면 slides에 addrMode:"none", 기본 주소로 되돌리려면 addrMode:"all"
+- style.showBar: 져니 표지 제목 옆 세로 막대 표시 true/false
 - style.textY: 글씨 묶음 세로 위치(px, 이미지 높이 1350). 음수=위로. -300~150 (조금=40, 많이=100씩)
 - style.shade: 사진 아래쪽 어둡게 하는 정도 0.3~1.6 (기본 1)
 - style.coverScale: 표지(썸네일) 제목만 키우는 배수 0.8~2.2 (기본 1.45, 조금=0.15, 많이=0.3씩)
@@ -1899,6 +1917,7 @@ function cleanRole(src, base){
   if(src.color===null) out.color = null;
   else if(typeof src.color==='string' && /^#[0-9a-f]{6}$/i.test(src.color)) out.color = src.color.toLowerCase();
   if(src.size!=null) out.size = clampTo('size', src.size, base?.size ?? 1);
+  if(src.weight===null || [300,400,700,900].includes(src.weight)) out.weight = src.weight;
   if(src.stroke!=null) out.stroke = Math.round(clampTo('stroke', src.stroke, base?.stroke ?? 0));
   if(typeof src.strokeColor==='string' && /^#[0-9a-f]{6}$/i.test(src.strokeColor)) out.strokeColor = src.strokeColor.toLowerCase();
   if(src.y!=null) out.y = Math.round(clampTo('y', src.y, base?.y ?? 0));
@@ -1909,6 +1928,7 @@ function applyPatch(p){
   const sp = p.style || {};
   for(const k of ['textY','shade','coverScale']) if(sp[k]!=null) st.style[k] = clampTo(k, sp[k], st.style[k]);
   if(typeof sp.showHandle==='boolean') st.style.showHandle = sp.showHandle;
+  if(typeof sp.showBar==='boolean') st.style.showBar = sp.showBar;
   if(typeof sp.showAddr==='boolean') st.style.showAddr = sp.showAddr;
   if(typeof p.addr==='string') st.addr = p.addr.slice(0,120);
   if(typeof sp.tone==='string') st.style.tone = sp.tone.slice(0,80);
